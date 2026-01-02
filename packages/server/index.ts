@@ -23,15 +23,22 @@ app.get('/api/hello', (req: Request, res: Response) => {
   res.json({ message: 'Hello from the API!' });
 });
 
+// In-memory store for conversation history
+const conversations = new Map<string, string>();
+
 app.post('/api/chat', async (req: Request, res: Response) => {
   // Extract prompt from request body
-  const { prompt } = req.body;
+  const { prompt, conversationId } = req.body;
   const response = await client.responses.create({
     model: 'gpt-4o-mini',
     input: prompt,
     temperature: 0.2,
     max_output_tokens: 100,
+    // Include previous response ID for context
+    previous_response_id: conversations.get(conversationId),
   });
+  // Store the new response ID for future context
+  conversations.set(conversationId, response.id);
   res.json({ message: response.output_text });
 });
 
