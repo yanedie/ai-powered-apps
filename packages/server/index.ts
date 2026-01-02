@@ -3,6 +3,7 @@ import type { Request, Response } from 'express';
 import dotenv from 'dotenv';
 import OpenAI from 'openai';
 import z from 'zod';
+import { conversationRepository } from './repositories/conversation.repository';
 
 dotenv.config();
 
@@ -50,10 +51,13 @@ app.post('/api/chat', async (req: Request, res: Response) => {
       temperature: 0.2,
       max_output_tokens: 100,
       // Include previous response ID for context
-      previous_response_id: conversations.get(conversationId),
+      previous_response_id:
+        conversationRepository.getLastReponseId(conversationId),
     });
+
     // Store the new response ID for future context
-    conversations.set(conversationId, response.id);
+    conversationRepository.setLastReponseId(conversationId, response.id);
+
     res.json({ message: response.output_text });
   } catch (error) {
     res
