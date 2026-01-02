@@ -12,15 +12,20 @@ type ChatResponse = {
   message: string;
 };
 
+type Messages = {
+  role: 'user' | 'assistant';
+  content: string;
+};
+
 const Chatbox = () => {
-  const [messages, setMessages] = useState<string[]>([]);
+  const [messages, setMessages] = useState<Messages[]>([]);
   const conversationId = useRef(crypto.randomUUID());
   const { register, handleSubmit, reset, formState } = useForm<FormData>();
 
   const onSubmit = async ({ prompt }: FormData) => {
     // Use arrow function to update state based on latest state
     // otherwise, the messages array may not include the most recent messages
-    setMessages((prev) => [...prev, prompt]);
+    setMessages((prev) => [...prev, { role: 'user', content: prompt }]);
 
     reset();
 
@@ -28,7 +33,10 @@ const Chatbox = () => {
       prompt,
       conversationId: conversationId.current,
     });
-    setMessages((prev) => [...prev, data.message]);
+    setMessages((prev) => [
+      ...prev,
+      { role: 'assistant', content: data.message },
+    ]);
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLFormElement>) => {
@@ -40,11 +48,14 @@ const Chatbox = () => {
 
   return (
     <div>
-      <div>
+      <div className="flex flex-col gap-3 mb-10">
         {messages.map((msg, index) => (
-          <div key={index} className="mb-2">
-            {msg}
-          </div>
+          <p
+            key={index}
+            className={`px-3 py-1 rounded-xl ${msg.role === 'user' ? 'bg-blue-600 text-white self-end' : 'bg-gray-100 text-black self-start'}`}
+          >
+            {msg.content}
+          </p>
         ))}
       </div>
       <form
