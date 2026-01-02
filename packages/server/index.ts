@@ -1,16 +1,10 @@
-import express from 'express';
-import type { Request, Response } from 'express';
 import dotenv from 'dotenv';
-import OpenAI from 'openai';
+import type { Request, Response } from 'express';
+import express from 'express';
 import z from 'zod';
-import { conversationRepository } from './repositories/conversation.repository';
+import { chatService } from './services/chat.service';
 
 dotenv.config();
-
-const client = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-  baseURL: process.env.OPENAI_API_BASE_URL,
-});
 
 const app = express();
 // Middleware to parse JSON bodies
@@ -25,8 +19,6 @@ app.get('/api/hello', (req: Request, res: Response) => {
   res.json({ message: 'Hello from the API!' });
 });
 
-// In-memory store for conversation history
-const conversations = new Map<string, string>();
 const chatSchema = z.object({
   prompt: z
     .string()
@@ -45,20 +37,11 @@ app.post('/api/chat', async (req: Request, res: Response) => {
   try {
     // Extract prompt from request body
     const { prompt, conversationId } = req.body;
-    const response = await client.responses.create({
-      model: 'gpt-4o-mini',
-      input: prompt,
-      temperature: 0.2,
-      max_output_tokens: 100,
-      // Include previous response ID for context
-      previous_response_id:
-        conversationRepository.getLastReponseId(conversationId),
-    });
 
-    // Store the new response ID for future context
-    conversationRepository.setLastReponseId(conversationId, response.id);
+    // Here the response is not the one directly from OpenAI, but from our chatService
+    const response = await chatService.sendMessage(prompt, conversationId);
 
-    res.json({ message: response.output_text });
+    res.json({ message: response.message });
   } catch (error) {
     res
       .status(500)
