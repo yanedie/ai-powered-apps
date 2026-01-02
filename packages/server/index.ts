@@ -1,25 +1,22 @@
 import dotenv from 'dotenv';
-import type { Request, Response } from 'express';
 import express from 'express';
-import { chatController } from './controllers/chat.controller';
+import router from './routes';
 
+// Load environment variables from .env file
 dotenv.config();
 
+// Create an Express application
 const app = express();
-// Middleware to parse JSON bodies
+// Middleware
+// Parse JSON bodies
 app.use(express.json());
+// Use the imported routes
+app.use(router);
+
+// Get the port from environment variables or default to 3000
 const port = process.env.PORT || 3000;
 
-app.get('/', (req: Request, res: Response) => {
-  res.send('Hello, World!');
-});
-
-app.get('/api/hello', (req: Request, res: Response) => {
-  res.json({ message: 'Hello from the API!' });
-});
-
-app.post('/api/chat', chatController.sendMessage);
-
+// Listen on the specified port
 app.listen(port, () => {
   console.log(`Server is running on http://localhost:${port}`);
 });
