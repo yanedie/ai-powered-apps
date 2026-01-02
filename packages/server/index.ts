@@ -41,19 +41,25 @@ app.post('/api/chat', async (req: Request, res: Response) => {
     return res.status(400).json(z.treeifyError(result.error));
   }
 
-  // Extract prompt from request body
-  const { prompt, conversationId } = req.body;
-  const response = await client.responses.create({
-    model: 'gpt-4o-mini',
-    input: prompt,
-    temperature: 0.2,
-    max_output_tokens: 100,
-    // Include previous response ID for context
-    previous_response_id: conversations.get(conversationId),
-  });
-  // Store the new response ID for future context
-  conversations.set(conversationId, response.id);
-  res.json({ message: response.output_text });
+  try {
+    // Extract prompt from request body
+    const { prompt, conversationId } = req.body;
+    const response = await client.responses.create({
+      model: 'gpt-4o-mini',
+      input: prompt,
+      temperature: 0.2,
+      max_output_tokens: 100,
+      // Include previous response ID for context
+      previous_response_id: conversations.get(conversationId),
+    });
+    // Store the new response ID for future context
+    conversations.set(conversationId, response.id);
+    res.json({ message: response.output_text });
+  } catch (error) {
+    res
+      .status(500)
+      .json({ error: 'An error occurred while processing your request.' });
+  }
 });
 
 app.listen(port, () => {
