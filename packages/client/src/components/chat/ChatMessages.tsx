@@ -32,7 +32,7 @@ const ChatMessages = ({ messages }: Props) => {
       {messages.map((msg, index) => (
         <div
           key={index}
-          className={`px-3 py-1 rounded-xl ${msg.role === 'user' ? 'bg-blue-600 text-white self-end' : 'bg-gray-100 text-black self-start'}`}
+          className={`px-3 py-1 rounded-xl max-w-md ${msg.role === 'user' ? 'bg-blue-600 text-white self-end' : 'bg-gray-100 text-black self-start'}`}
           onCopy={onCopyMessage}
           ref={index === messages.length - 1 ? lastMsgRef : null}
         >
