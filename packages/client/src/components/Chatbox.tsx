@@ -27,6 +27,7 @@ type Messages = {
 const Chatbox = () => {
   const [messages, setMessages] = useState<Messages[]>([]);
   const [isBotTyping, setIsBotTyping] = useState(false);
+  const [error, setError] = useState('');
   const conversationId = useRef(crypto.randomUUID());
   const lastMsgRef = useRef<HTMLDivElement | null>(null);
   const { register, handleSubmit, reset, formState } = useForm<FormData>();
@@ -36,21 +37,30 @@ const Chatbox = () => {
   });
 
   const onSubmit = async ({ prompt }: FormData) => {
-    // Use arrow function to update state based on latest state
-    // otherwise, the messages array may not include the most recent messages
-    setMessages((prev) => [...prev, { role: 'user', content: prompt }]);
-    setIsBotTyping(true);
-    reset({ prompt: '' }); // Should specify the field to reset
+    try {
+      {
+        // Use arrow function to update state based on latest state
+        // otherwise, the messages array may not include the most recent messages
+        setMessages((prev) => [...prev, { role: 'user', content: prompt }]);
+        setIsBotTyping(true);
+        setError('');
+        reset({ prompt: '' }); // Should specify the field to reset
 
-    const { data } = await axios.post<ChatResponse>('/api/chat', {
-      prompt,
-      conversationId: conversationId.current,
-    });
-    setMessages((prev) => [
-      ...prev,
-      { role: 'assistant', content: data.message },
-    ]);
-    setIsBotTyping(false);
+        const { data } = await axios.post<ChatResponse>('/api/chat', {
+          prompt,
+          conversationId: conversationId.current,
+        });
+        setMessages((prev) => [
+          ...prev,
+          { role: 'assistant', content: data.message },
+        ]);
+      }
+    } catch (error) {
+      console.error('Error fetching chat response:', error);
+      setError('Failed to get response from the server. Please try again.');
+    } finally {
+      setIsBotTyping(false);
+    }
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLFormElement>) => {
@@ -89,6 +99,7 @@ const Chatbox = () => {
             <div className="w-2 h-2 rounded-full bg-gray-800 animate-pulse [animation-delay:0.4s]"></div>
           </div>
         )}
+        {error && <div className="text-red-500">{error}</div>}
       </div>
       <form
         className="flex flex-col gap-2 items-end border-2 p-4 rounded-3xl"
