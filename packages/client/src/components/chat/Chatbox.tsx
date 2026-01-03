@@ -3,6 +3,14 @@ import axios from 'axios';
 import ChatMessages, { type Message } from './ChatMessages';
 import TypingIndicator from './TypingIndicator';
 import ChatInput, { type ChatFormData } from './ChatInput';
+import popSound from '@/assets/sounds/pop.mp3';
+import notificationSound from '@/assets/sounds/notification.mp3';
+
+const popAudio = new Audio(popSound);
+popAudio.volume = 0.2;
+
+const notificationAudio = new Audio(notificationSound);
+notificationAudio.volume = 0.2;
 
 type ChatResponse = {
   message: string;
@@ -20,6 +28,7 @@ const Chatbox = () => {
         // Use arrow function to update state based on latest state
         // otherwise, the messages array may not include the most recent messages
         setMessages((prev) => [...prev, { role: 'user', content: prompt }]);
+        popAudio.play();
         setIsBotTyping(true);
         setError('');
 
@@ -27,10 +36,12 @@ const Chatbox = () => {
           prompt,
           conversationId: conversationId.current,
         });
+
         setMessages((prev) => [
           ...prev,
           { role: 'assistant', content: data.message },
         ]);
+        notificationAudio.play();
       }
     } catch (error) {
       console.error('Error fetching chat response:', error);
