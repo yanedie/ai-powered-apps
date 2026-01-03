@@ -40,7 +40,7 @@ const Chatbox = () => {
     // otherwise, the messages array may not include the most recent messages
     setMessages((prev) => [...prev, { role: 'user', content: prompt }]);
     setIsBotTyping(true);
-    reset();
+    reset({ prompt: '' }); // Should specify the field to reset
 
     const { data } = await axios.post<ChatResponse>('/api/chat', {
       prompt,
