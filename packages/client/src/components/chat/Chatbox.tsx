@@ -1,15 +1,9 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type ClipboardEvent,
-} from 'react';
+import { useRef, useState, type KeyboardEvent } from 'react';
 import axios from 'axios';
-import ReactMarkdown from 'react-markdown';
 import { FaArrowUp } from 'react-icons/fa';
 import { Button } from '../ui/button';
 import { useForm } from 'react-hook-form';
+import ChatMessages, { type Message } from './ChatMessages';
 import TypingIndicator from './TypingIndicator';
 
 type FormData = {
@@ -20,22 +14,12 @@ type ChatResponse = {
   message: string;
 };
 
-type Messages = {
-  role: 'user' | 'assistant';
-  content: string;
-};
-
 const Chatbox = () => {
-  const [messages, setMessages] = useState<Messages[]>([]);
   const [isBotTyping, setIsBotTyping] = useState(false);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [error, setError] = useState('');
   const conversationId = useRef(crypto.randomUUID());
-  const lastMsgRef = useRef<HTMLDivElement | null>(null);
   const { register, handleSubmit, reset, formState } = useForm<FormData>();
-
-  useEffect(() => {
-    lastMsgRef.current?.scrollIntoView({ behavior: 'smooth' });
-  });
 
   const onSubmit = async ({ prompt }: FormData) => {
     try {
@@ -71,28 +55,10 @@ const Chatbox = () => {
     }
   };
 
-  // Specify HTMLParagraphElement to improves type inference and IntelliSense support
-  const onCopyMessage = (e: ClipboardEvent<HTMLParagraphElement>) => {
-    const selection = window.getSelection()?.toString().trim();
-    if (selection) {
-      e.preventDefault();
-      e.clipboardData.setData('text/plain', selection);
-    }
-  };
-
   return (
     <div className="flex flex-col h-full">
       <div className="flex flex-col flex-1 gap-3 mb-10 overflow-y-auto">
-        {messages.map((msg, index) => (
-          <div
-            key={index}
-            className={`px-3 py-1 rounded-xl ${msg.role === 'user' ? 'bg-blue-600 text-white self-end' : 'bg-gray-100 text-black self-start'}`}
-            onCopy={onCopyMessage}
-            ref={index === messages.length - 1 ? lastMsgRef : null}
-          >
-            <ReactMarkdown>{msg.content}</ReactMarkdown>
-          </div>
-        ))}
+        <ChatMessages messages={messages} />
         {isBotTyping && <TypingIndicator />}
         {error && <div className="text-red-500">{error}</div>}
       </div>
