@@ -28,7 +28,7 @@ const Chatbox = () => {
   const [messages, setMessages] = useState<Messages[]>([]);
   const [isBotTyping, setIsBotTyping] = useState(false);
   const conversationId = useRef(crypto.randomUUID());
-  const lastMsgRef = useRef<HTMLParagraphElement | null>(null);
+  const lastMsgRef = useRef<HTMLDivElement | null>(null);
   const { register, handleSubmit, reset, formState } = useForm<FormData>();
 
   useEffect(() => {
@@ -73,14 +73,14 @@ const Chatbox = () => {
     <div className="flex flex-col h-full">
       <div className="flex flex-col flex-1 gap-3 mb-10 overflow-y-auto">
         {messages.map((msg, index) => (
-          <p
+          <div
             key={index}
             className={`px-3 py-1 rounded-xl ${msg.role === 'user' ? 'bg-blue-600 text-white self-end' : 'bg-gray-100 text-black self-start'}`}
             onCopy={onCopyMessage}
             ref={index === messages.length - 1 ? lastMsgRef : null}
           >
             <ReactMarkdown>{msg.content}</ReactMarkdown>
-          </p>
+          </div>
         ))}
         {isBotTyping && (
           <div className="flex self-start gap-1 px-3 py-3 bg-gray-200 rounded-xl">
@@ -104,6 +104,7 @@ const Chatbox = () => {
           placeholder="Ask anything"
           className="w-full border-0 focus:outline-0 resize-none"
           maxLength={1000}
+          autoFocus
         />
         <Button className="rounded-full w-9 h-9" disabled={!formState.isValid}>
           <FaArrowUp />
