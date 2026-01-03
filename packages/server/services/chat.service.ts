@@ -1,5 +1,9 @@
+import fs from 'fs';
+import path from 'path';
 import OpenAI from 'openai';
 import { conversationRepository } from '../repositories/conversation.repository';
+// We can't import markdown file
+import template from '../prompts/chatbox.txt';
 
 type chatSchema = {
   id: string;
@@ -12,6 +16,12 @@ const client = new OpenAI({
   baseURL: process.env.OPENAI_API_BASE_URL,
 });
 
+const context = fs.readFileSync(
+  path.join(__dirname, '..', 'prompts', 'context.md'),
+  'utf-8'
+);
+const instructions = template.replace('{{context}}', context);
+
 // Public service to handle chat interactions
 // Leaky abstraction over OpenAI client
 export const chatService = {
@@ -21,6 +31,7 @@ export const chatService = {
   ): Promise<chatSchema> => {
     const response = await client.responses.create({
       model: 'gpt-4o-mini',
+      instructions,
       input: prompt,
       temperature: 0.2,
       max_output_tokens: 200,
