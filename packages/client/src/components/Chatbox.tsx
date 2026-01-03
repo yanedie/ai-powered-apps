@@ -28,11 +28,11 @@ const Chatbox = () => {
   const [messages, setMessages] = useState<Messages[]>([]);
   const [isBotTyping, setIsBotTyping] = useState(false);
   const conversationId = useRef(crypto.randomUUID());
-  const formRef = useRef<HTMLFormElement | null>(null);
+  const lastMsgRef = useRef<HTMLParagraphElement | null>(null);
   const { register, handleSubmit, reset, formState } = useForm<FormData>();
 
   useEffect(() => {
-    formRef.current?.scrollIntoView({ behavior: 'smooth' });
+    lastMsgRef.current?.scrollIntoView({ behavior: 'smooth' });
   });
 
   const onSubmit = async ({ prompt }: FormData) => {
@@ -71,12 +71,13 @@ const Chatbox = () => {
 
   return (
     <div className="flex flex-col h-full">
-      <div className="flex flex-col flex-1 gap-3 mb-10">
+      <div className="flex flex-col flex-1 gap-3 mb-10 overflow-y-auto">
         {messages.map((msg, index) => (
           <p
             key={index}
             className={`px-3 py-1 rounded-xl ${msg.role === 'user' ? 'bg-blue-600 text-white self-end' : 'bg-gray-100 text-black self-start'}`}
             onCopy={onCopyMessage}
+            ref={index === messages.length - 1 ? lastMsgRef : null}
           >
             <ReactMarkdown>{msg.content}</ReactMarkdown>
           </p>
@@ -93,7 +94,6 @@ const Chatbox = () => {
         className="flex flex-col gap-2 items-end border-2 p-4 rounded-3xl"
         onSubmit={handleSubmit(onSubmit)}
         onKeyDown={onKeyDown}
-        ref={formRef}
       >
         <textarea
           {...register('prompt', {
