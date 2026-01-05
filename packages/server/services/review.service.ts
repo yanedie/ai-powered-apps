@@ -1,6 +1,7 @@
 import type { Review } from '../generated/prisma/client';
 import { reviewRepository } from '../repositories/review.repository';
 import { llmCient } from '../llm/client';
+import template from '../prompts/summarize-reviews.txt';
 
 // Implementation detail
 
@@ -13,11 +14,7 @@ export const reviewService = {
   summarizeReviews: async (productId: number) => {
     const reviews = await reviewRepository.getReviews(productId, 10);
     const jointedReviews = reviews.map((r) => r.content).join('\n\n');
-    const prompt = `
-      Summarize the following customer reviews into a short paragraph highlighting key themes, both positive and negative:
-
-      ${jointedReviews}
-    `;
+    const prompt = template.replace('{{reviews}}', jointedReviews);
     return llmCient.generateText({
       model: 'gpt-4o-mini',
       prompt,
