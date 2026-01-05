@@ -1,12 +1,8 @@
-import OpenAI from 'openai';
 import type { Review } from '../generated/prisma/client';
 import { reviewRepository } from '../repositories/review.repository';
+import { llmCient } from '../llm/client';
 
 // Implementation detail
-const client = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-  baseURL: process.env.OPENAI_API_BASE_URL,
-});
 
 export const reviewService = {
   // Directly return the promise
@@ -22,14 +18,11 @@ export const reviewService = {
 
       ${jointedReviews}
     `;
-    const response = await client.responses.create({
+    return llmCient.generateText({
       model: 'gpt-4o-mini',
-      input: prompt,
+      prompt,
       temperature: 0.2,
-      max_output_tokens: 500,
+      maxToken: 500,
     });
-    return {
-      summary: response.output_text,
-    };
   },
 };

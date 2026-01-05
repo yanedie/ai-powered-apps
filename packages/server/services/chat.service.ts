@@ -1,9 +1,9 @@
 import fs from 'fs';
 import path from 'path';
-import OpenAI from 'openai';
 import { conversationRepository } from '../repositories/conversation.repository';
 // We can't import markdown file
 import template from '../prompts/chatbox.txt';
+import { llmCient } from '../llm/client';
 
 type chatSchema = {
   id: string;
@@ -11,10 +11,6 @@ type chatSchema = {
 };
 
 // Implementation detail
-const client = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-  baseURL: process.env.OPENAI_API_BASE_URL,
-});
 
 const context = fs.readFileSync(
   path.join(__dirname, '..', 'prompts', 'context.md'),
@@ -29,14 +25,14 @@ export const chatService = {
     prompt: string,
     conversationId: string
   ): Promise<chatSchema> => {
-    const response = await client.responses.create({
+    const response = await llmCient.generateText({
       model: 'gpt-4o-mini',
       instructions,
-      input: prompt,
+      prompt,
       temperature: 0.2,
-      max_output_tokens: 200,
+      maxToken: 200,
       // Include previous response ID for context
-      previous_response_id:
+      previousResponseId:
         conversationRepository.getLastReponseId(conversationId),
     });
 
@@ -46,7 +42,7 @@ export const chatService = {
     // Return a custom response object in case other ai providers are used in the future, so the only change needed is here
     return {
       id: response.id,
-      message: response.output_text,
+      message: response.text,
     };
   },
 };

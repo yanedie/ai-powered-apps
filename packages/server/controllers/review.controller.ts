@@ -28,7 +28,7 @@ export const reviewController = {
       return;
     }
 
-    const { summary } = await reviewService.summarizeReviews(productId);
+    const { text: summary } = await reviewService.summarizeReviews(productId);
 
     res.json({ summary });
   },
