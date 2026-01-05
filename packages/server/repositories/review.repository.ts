@@ -1,19 +1,6 @@
-import { PrismaMariaDb } from '@prisma/adapter-mariadb';
-import {
-  PrismaClient,
-  type Review,
-  type Summary,
-} from '../generated/prisma/client';
+import prisma from '../db/prisma';
+import { type Review, type Summary } from '../generated/prisma/client';
 import dayjs from 'dayjs';
-
-const adapter = new PrismaMariaDb({
-  host: process.env.DATABASE_HOST,
-  user: process.env.DATABASE_USER,
-  password: process.env.DATABASE_PASSWORD,
-  database: process.env.DATABASE_NAME,
-  connectionLimit: 5,
-});
-const prisma = new PrismaClient({ adapter });
 
 export const reviewRepository = {
   getReviews: (productId: number, limit?: number): Promise<Review[]> => {
