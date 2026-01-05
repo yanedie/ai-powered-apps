@@ -11,10 +11,11 @@ const adapter = new PrismaMariaDb({
 const prisma = new PrismaClient({ adapter });
 
 export const reviewRepository = {
-  getReviews: (productId: number): Promise<Review[]> => {
+  getReviews: (productId: number, limit?: number): Promise<Review[]> => {
     return prisma.review.findMany({
       where: { productId },
       orderBy: { createdAt: 'desc' },
+      take: limit,
     });
   },
 };

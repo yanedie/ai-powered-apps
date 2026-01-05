@@ -18,5 +18,10 @@ router.post('/api/chat', chatController.sendMessage);
 
 router.get('/api/product/:id/reviews', reviewController.getReviews);
 
+router.post(
+  '/api/product/:id/reviews/summarize',
+  reviewController.summarizeReviews
+);
+
 // Export the router
 export default router;

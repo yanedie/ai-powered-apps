@@ -19,4 +19,17 @@ export const reviewController = {
       res.status(500).json({ error: 'Internal server error.' });
     }
   },
+
+  summarizeReviews: async (req: Request, res: Response) => {
+    const productId = Number(req.params.id);
+
+    if (isNaN(productId)) {
+      res.status(400).json({ error: 'Invalid product ID.' });
+      return;
+    }
+
+    const summary = await reviewService.summarizeReviews(productId);
+
+    res.json({ summary });
+  },
 };
