@@ -1,5 +1,6 @@
 import { PrismaMariaDb } from '@prisma/adapter-mariadb';
 import { PrismaClient, type Review } from '../generated/prisma/client';
+import dayjs from 'dayjs';
 
 const adapter = new PrismaMariaDb({
   host: process.env.DATABASE_HOST,
@@ -16,6 +17,23 @@ export const reviewRepository = {
       where: { productId },
       orderBy: { createdAt: 'desc' },
       take: limit,
+    });
+  },
+
+  storeReviewsSummary: (productId: number, summary: string): Promise<any> => {
+    const now = new Date();
+    const expiresAt = dayjs().add(7, 'days').toDate();
+    const data = {
+      content: summary,
+      expiresAt,
+      generatedAt: now,
+      productId,
+    };
+
+    return prisma.summary.upsert({
+      where: { productId },
+      create: data,
+      update: data,
     });
   },
 };
