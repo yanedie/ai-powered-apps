@@ -1,5 +1,9 @@
 import { PrismaMariaDb } from '@prisma/adapter-mariadb';
-import { PrismaClient, type Review } from '../generated/prisma/client';
+import {
+  PrismaClient,
+  type Review,
+  type Summary,
+} from '../generated/prisma/client';
 import dayjs from 'dayjs';
 
 const adapter = new PrismaMariaDb({
@@ -34,6 +38,12 @@ export const reviewRepository = {
       where: { productId },
       create: data,
       update: data,
+    });
+  },
+
+  getReviewsSummary: (productId: number): Promise<Summary | null> => {
+    return prisma.summary.findUnique({
+      where: { productId },
     });
   },
 };

@@ -12,6 +12,11 @@ export const reviewService = {
   },
 
   summarizeReviews: async (productId: number) => {
+    const existingSummary = await reviewRepository.getReviewsSummary(productId);
+    if (existingSummary && existingSummary.expiresAt > new Date()) {
+      return existingSummary.content;
+    }
+
     const reviews = await reviewRepository.getReviews(productId, 10);
     const jointedReviews = reviews.map((r) => r.content).join('\n\n');
     const prompt = template.replace('{{reviews}}', jointedReviews);
