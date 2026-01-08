@@ -1,4 +1,3 @@
-import type { Review } from '../generated/prisma/client';
 import { reviewRepository } from '../repositories/review.repository';
 import { llmCient } from '../llm/client';
 import template from '../prompts/summarize-reviews.txt';
@@ -6,15 +5,10 @@ import template from '../prompts/summarize-reviews.txt';
 // Implementation detail
 
 export const reviewService = {
-  // Directly return the promise
-  getReviews: (productId: number, limit?: number): Promise<Review[]> => {
-    return reviewRepository.getReviews(productId, limit);
-  },
-
   summarizeReviews: async (productId: number) => {
     const existingSummary = await reviewRepository.getReviewsSummary(productId);
-    if (existingSummary && existingSummary.expiresAt > new Date()) {
-      return existingSummary.content;
+    if (existingSummary) {
+      return existingSummary;
     }
 
     const reviews = await reviewRepository.getReviews(productId, 10);

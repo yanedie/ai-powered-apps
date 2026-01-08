@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
-import { reviewService } from '../services/review.service';
 import { productRepository } from '../repositories/product.repository';
 import { reviewRepository } from '../repositories/review.repository';
+import { reviewService } from '../services/review.service';
 
 export const reviewController = {
   getReviews: async (req: Request, res: Response) => {
@@ -13,9 +13,19 @@ export const reviewController = {
         return;
       }
 
-      const reviews = await reviewService.getReviews(productId);
+      // Have the controller talk to the repository directly without accessing the service
+      const product = await productRepository.getProduct(productId);
+      if (!product) {
+        res.status(404).json({ error: "Product doesn't exist." });
+      }
 
-      res.json(reviews);
+      const reviews = await reviewRepository.getReviews(productId);
+      const summary = await reviewRepository.getReviewsSummary(productId);
+
+      res.json({
+        reviews,
+        summary,
+      });
     } catch (error) {
       console.error('Error fetching reviews:', error);
       res.status(500).json({ error: 'Internal server error.' });

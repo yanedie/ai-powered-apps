@@ -28,9 +28,15 @@ export const reviewRepository = {
     });
   },
 
-  getReviewsSummary: (productId: number): Promise<Summary | null> => {
-    return prisma.summary.findUnique({
-      where: { productId },
+  getReviewsSummary: async (productId: number): Promise<string | null> => {
+    const summary = await prisma.summary.findFirst({
+      where: {
+        AND: {
+          productId,
+          expiresAt: { gt: new Date() },
+        },
+      },
     });
+    return summary ? summary.content : null;
   },
 };
