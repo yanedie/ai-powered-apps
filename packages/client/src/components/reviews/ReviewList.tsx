@@ -1,13 +1,41 @@
-import useReview from '@/hooks/useReview';
-import StarRating from './StarRating';
+import { useQuery } from '@tanstack/react-query';
+import axios from 'axios';
 import Skeleton from 'react-loading-skeleton';
+import StarRating from './StarRating';
+
+type Review = {
+  id: string;
+  author: string;
+  content: string;
+  rating: number;
+  createdAt: string;
+};
+
+type ReviewResponse = {
+  reviews: Review[];
+  summary: string;
+};
 
 export type Props = {
   productId: number;
 };
 
 const ReviewList = ({ productId }: Props) => {
-  const { data, isLoading, error } = useReview(productId);
+  const fetchReviews = async () => {
+    const { data } = await axios.get<ReviewResponse>(
+      `/api/product/${productId}/reviews`
+    );
+    return data;
+  };
+
+  const {
+    data: ReviewData,
+    isLoading,
+    error,
+  } = useQuery<ReviewResponse>({
+    queryKey: ['reviews', productId],
+    queryFn: fetchReviews,
+  });
 
   if (isLoading) {
     return (
@@ -23,11 +51,11 @@ const ReviewList = ({ productId }: Props) => {
     );
   }
 
-  if (error) return <div>Error: {error.message}</div>;
+  if (error) return <p className="text-red-500">{error.message}</p>;
 
   return (
     <div>
-      {data?.reviews.map((r) => (
+      {ReviewData?.reviews.map((r) => (
         <div key={r.id} className="flex flex-col gap-5">
           <div className="font-semibold">{r.author}</div>
           <div>
