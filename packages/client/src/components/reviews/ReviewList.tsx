@@ -4,6 +4,7 @@ import Skeleton from 'react-loading-skeleton';
 import StarRating from './StarRating';
 import { Button } from '../ui/button';
 import { HiSparkles } from 'react-icons/hi';
+import { useState } from 'react';
 
 type Review = {
   id: string;
@@ -18,11 +19,17 @@ type ReviewResponse = {
   summary: string;
 };
 
-export type Props = {
+type SummarizeResponse = {
+  summary: string;
+};
+
+type Props = {
   productId: number;
 };
 
 const ReviewList = ({ productId }: Props) => {
+  const [summary, setSummary] = useState('');
+
   const fetchReviews = async () => {
     const { data } = await axios.get<ReviewResponse>(
       `/api/product/${productId}/reviews`
@@ -57,13 +64,22 @@ const ReviewList = ({ productId }: Props) => {
 
   if (!ReviewData?.reviews.length) return null;
 
+  const handleSummarize = async () => {
+    const { data } = await axios.post<SummarizeResponse>(
+      `/api/product/${productId}/reviews/summarize`
+    );
+    setSummary(data.summary);
+  };
+
+  const currentSummary = ReviewData.summary || summary;
+
   return (
     <div>
       <div className="mb-5">
-        {ReviewData?.summary ? (
-          <p>{ReviewData?.summary}</p>
+        {currentSummary ? (
+          <p>{currentSummary}</p>
         ) : (
-          <Button>
+          <Button onClick={handleSummarize}>
             <HiSparkles />
             Summarize
           </Button>
