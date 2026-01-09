@@ -2,6 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
 import Skeleton from 'react-loading-skeleton';
 import StarRating from './StarRating';
+import { Button } from '../ui/button';
+import { HiSparkles } from 'react-icons/hi';
 
 type Review = {
   id: string;
@@ -53,8 +55,20 @@ const ReviewList = ({ productId }: Props) => {
 
   if (error) return <p className="text-red-500">{error.message}</p>;
 
+  if (!ReviewData?.reviews.length) return null;
+
   return (
     <div>
+      <div className="mb-5">
+        {ReviewData?.summary ? (
+          <p>{ReviewData?.summary}</p>
+        ) : (
+          <Button>
+            <HiSparkles />
+            Summarize
+          </Button>
+        )}
+      </div>
       {ReviewData?.reviews.map((r) => (
         <div key={r.id} className="flex flex-col gap-5">
           <div className="font-semibold">{r.author}</div>
