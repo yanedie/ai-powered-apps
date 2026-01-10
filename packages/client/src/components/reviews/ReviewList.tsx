@@ -1,10 +1,9 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import axios from 'axios';
-import Skeleton from 'react-loading-skeleton';
-import StarRating from './StarRating';
-import { Button } from '../ui/button';
 import { HiSparkles } from 'react-icons/hi';
-import { useState } from 'react';
+import { Button } from '../ui/button';
+import ReviewSkeleton from './ReviewSkeleton';
+import StarRating from './StarRating';
 
 type Review = {
   id: string;
@@ -28,7 +27,22 @@ type Props = {
 };
 
 const ReviewList = ({ productId }: Props) => {
-  const [summary, setSummary] = useState('');
+  const summarizeReviews = async () => {
+    const { data } = await axios.post<SummarizeResponse>(
+      `/api/product/${productId}/reviews/summarize`
+    );
+    return data;
+  };
+
+  const {
+    mutate: handleSummarize,
+    isPending: isSummaryLoading,
+    isError: isSummaryError,
+    error: summaryError,
+    data: SummarizeResponse,
+  } = useMutation<SummarizeResponse>({
+    mutationFn: () => summarizeReviews(),
+  });
 
   const fetchReviews = async () => {
     const { data } = await axios.get<ReviewResponse>(
@@ -51,9 +65,7 @@ const ReviewList = ({ productId }: Props) => {
       <div className="flex flex-col gap-5">
         {[1, 2, 3].map((s) => (
           <div key={s}>
-            <Skeleton width={150} />
-            <Skeleton width={100} />
-            <Skeleton count={2} />
+            <ReviewSkeleton key={s} />
           </div>
         ))}
       </div>
@@ -64,14 +76,7 @@ const ReviewList = ({ productId }: Props) => {
 
   if (!ReviewData?.reviews.length) return null;
 
-  const handleSummarize = async () => {
-    const { data } = await axios.post<SummarizeResponse>(
-      `/api/product/${productId}/reviews/summarize`
-    );
-    setSummary(data.summary);
-  };
-
-  const currentSummary = ReviewData.summary || summary;
+  const currentSummary = ReviewData.summary || SummarizeResponse?.summary;
 
   return (
     <div>
@@ -79,10 +84,24 @@ const ReviewList = ({ productId }: Props) => {
         {currentSummary ? (
           <p>{currentSummary}</p>
         ) : (
-          <Button onClick={handleSummarize}>
-            <HiSparkles />
-            Summarize
-          </Button>
+          <div>
+            <Button
+              onClick={() => handleSummarize()}
+              className="cursor-pointer"
+              disabled={isSummaryLoading}
+            >
+              <HiSparkles />
+              Summarize
+            </Button>
+            {isSummaryLoading && (
+              <div className="py-3">
+                <ReviewSkeleton />
+              </div>
+            )}
+            {isSummaryError && (
+              <p className="text-red-500">{summaryError.message}</p>
+            )}
+          </div>
         )}
       </div>
       {ReviewData?.reviews.map((r) => (
