@@ -34,13 +34,7 @@ const ReviewList = ({ productId }: Props) => {
     return data;
   };
 
-  const {
-    mutate: handleSummarize,
-    isPending: isSummaryLoading,
-    isError: isSummaryError,
-    error: summaryError,
-    data: SummarizeResponse,
-  } = useMutation<SummarizeResponse>({
+  const summaryMutation = useMutation<SummarizeResponse>({
     mutationFn: () => summarizeReviews(),
   });
 
@@ -51,16 +45,12 @@ const ReviewList = ({ productId }: Props) => {
     return data;
   };
 
-  const {
-    data: ReviewData,
-    isLoading,
-    error,
-  } = useQuery<ReviewResponse>({
+  const reviewsQuery = useQuery<ReviewResponse>({
     queryKey: ['reviews', productId],
     queryFn: fetchReviews,
   });
 
-  if (isLoading) {
+  if (reviewsQuery.isLoading) {
     return (
       <div className="flex flex-col gap-5">
         {[1, 2, 3].map((s) => (
@@ -72,11 +62,13 @@ const ReviewList = ({ productId }: Props) => {
     );
   }
 
-  if (error) return <p className="text-red-500">{error.message}</p>;
+  if (reviewsQuery.error)
+    return <p className="text-red-500">{reviewsQuery.error.message}</p>;
 
-  if (!ReviewData?.reviews.length) return null;
+  if (!reviewsQuery.data?.reviews.length) return null;
 
-  const currentSummary = ReviewData.summary || SummarizeResponse?.summary;
+  const currentSummary =
+    reviewsQuery.data.summary || summaryMutation.data?.summary;
 
   return (
     <div>
@@ -86,25 +78,25 @@ const ReviewList = ({ productId }: Props) => {
         ) : (
           <div>
             <Button
-              onClick={() => handleSummarize()}
+              onClick={() => summaryMutation.mutate()}
               className="cursor-pointer"
-              disabled={isSummaryLoading}
+              disabled={summaryMutation.isPending}
             >
               <HiSparkles />
               Summarize
             </Button>
-            {isSummaryLoading && (
+            {summaryMutation.isPending && (
               <div className="py-3">
                 <ReviewSkeleton />
               </div>
             )}
-            {isSummaryError && (
-              <p className="text-red-500">{summaryError.message}</p>
+            {summaryMutation.isError && (
+              <p className="text-red-500">{summaryMutation.error.message}</p>
             )}
           </div>
         )}
       </div>
-      {ReviewData?.reviews.map((r) => (
+      {reviewsQuery.data.reviews.map((r) => (
         <div key={r.id} className="flex flex-col gap-5">
           <div className="font-semibold">{r.author}</div>
           <div>
